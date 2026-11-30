@@ -13,6 +13,7 @@ internal static class MenuInteractivo
         ("resumen",       "Resumen de ventas por tienda"),
         ("diario",        "Ventas diarias"),
         ("categorias",    "Ventas por categoría"),
+        ("participacion", "Participación de artículos (días)"),
         ("cierres",       "Cierres de caja y arqueos"),
         ("ventas",        "Reporte Ventas POS (getVentasPosStore)"),
         ("listado",       "Listado detallado de ventas"),
@@ -92,7 +93,7 @@ internal static class MenuInteractivo
                 }
             }
 
-            if (reporte == "categorias")
+            if (reporte is "categorias" or "participacion")
             {
                 p.Caja = Pedir("Filtro caja (Enter = todas)", "") ?? "";
                 p.NoFiscal = Pedir("NoFiscal: 0=fiscales, 1=no fiscales, Enter=todos", "") ?? "";

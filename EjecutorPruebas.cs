@@ -24,7 +24,7 @@ internal sealed record ResultadoEjecucion(
 
 internal static class EjecutorPruebas
 {
-    public static readonly string[] ReportesSmoke = { "resumen", "diario", "categorias", "cierres", "entradas", "libroiva", "tasa" };
+    public static readonly string[] ReportesSmoke = { "resumen", "diario", "categorias", "participacion", "cierres", "entradas", "libroiva", "tasa" };
 
     public static async Task<ResultadoEjecucion> EjecutarAsync(string tienda, string cadena, string reporte, Parametros p, CancellationToken ct)
     {
@@ -74,6 +74,22 @@ internal static class EjecutorPruebas
                     return new ResultadoEjecucion(tienda, reporte, NivelEstado.Ok, sw.ElapsedMilliseconds, r.Count,
                         $"{r.Count:N0} artículos · BaseUSD=${baseUsd:N2}",
                         new[] { "Categoria", "Articulo", "Descripcion", "Unidad", "Existencia", "Cantidad", "BaseUsd", "IvaUsd", "CostoUsd", "BaseBs", "IvaBs", "CostoBs", "CodBarra" },
+                        r, avisos);
+                }
+                case "participacion":
+                {
+                    var r = await ConsultaParticipacion.EjecutarAsync(cadena, p.Desde, p.Hasta, p.Caja, p.NoFiscal, p.Credito, p.TimeoutSeg, ct);
+                    sw.Stop();
+                    int diasMax = Math.Max((p.Hasta.Date - p.Desde.Date).Days + 1, 1);
+                    int fueraRango = r.Count(f => Convert.ToInt32(f[6], CultureInfo.InvariantCulture) > diasMax);
+                    int tipoRaro = r.Count(f => !string.Equals(Str(f[1]), "FA", StringComparison.OrdinalIgnoreCase) && !string.Equals(Str(f[1]), "NC", StringComparison.OrdinalIgnoreCase));
+                    if (fueraRango > 0) avisos.Add($"{fueraRango} fila(s) con DiasParticipacion > {diasMax}.");
+                    if (tipoRaro > 0) avisos.Add($"{tipoRaro} fila(s) con TipoDoc distinto de FA/NC.");
+                    int artsUnicos = r.Select(f => Str(f[2])).Distinct(StringComparer.OrdinalIgnoreCase).Count();
+                    decimal cantNeta = r.Sum(f => Dec(f[5]));
+                    return new ResultadoEjecucion(tienda, reporte, avisos.Count > 0 ? NivelEstado.Warn : NivelEstado.Ok, sw.ElapsedMilliseconds, r.Count,
+                        $"{r.Count:N0} filas · {artsUnicos:N0} artículos · Neto={cantNeta:N2} unid",
+                        new[] { "Fecha", "TipoDoc", "CodArticulo", "Nombre", "Marca", "Cantidad", "DiasParticipacion" },
                         r, avisos);
                 }
                 case "cierres":

@@ -173,6 +173,7 @@ Reportes disponibles (--reporte / -r):
   resumen        Resumen de ventas por tienda
   diario         Ventas diarias
   categorias     Ventas por categoría (admite --caja, --no-fiscal, --credito)
+  participacion  Participación de artículos (días activos, admite filtros)
   cierres        Cierres de caja, arqueos y ventas sin cierre
   listado        Listado detallado de documentos, renglones y pagos
   entradas       Entradas de mercancía (KLK_ENTRADAHDR)
@@ -195,9 +196,9 @@ Selección de tiendas:
 Fechas y filtros:
   --desde ayer|hoy|yyyy-MM-dd    Fecha inicial (por defecto: ayer)
   --hasta ayer|hoy|yyyy-MM-dd    Fecha final (por defecto: igual a --desde)
-  --caja 000001                  Filtro de caja (categorias)
-  --no-fiscal 0|1                0 = solo fiscales, 1 = solo no fiscales (categorias)
-  --credito 0|1                  0 = solo contado, 1 = solo crédito (categorias)
+  --caja 000001                  Filtro de caja (categorias, participacion)
+  --no-fiscal 0|1                0 = solo fiscales, 1 = solo no fiscales (categorias, participacion)
+  --credito 0|1                  0 = solo contado, 1 = solo crédito (categorias, participacion)
   --localidades 14,17            Localidades de compras/ultimoscostos
   --solo-recepcion               Solo compras con recepción (ultimoscostos)
 
