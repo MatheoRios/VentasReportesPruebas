@@ -73,7 +73,7 @@ internal static class EjecutorPruebas
                     decimal baseUsd = r.Sum(f => Dec(f[6]));
                     return new ResultadoEjecucion(tienda, reporte, NivelEstado.Ok, sw.ElapsedMilliseconds, r.Count,
                         $"{r.Count:N0} artículos · BaseUSD=${baseUsd:N2}",
-                        new[] { "Categoria", "Articulo", "Descripcion", "Unidad", "Existencia", "Cantidad", "BaseUsd", "IvaUsd", "CostoUsd", "BaseBs", "IvaBs", "CostoBs" },
+                        new[] { "Categoria", "Articulo", "Descripcion", "Unidad", "Existencia", "Cantidad", "BaseUsd", "IvaUsd", "CostoUsd", "BaseBs", "IvaBs", "CostoBs", "CodBarra" },
                         r, avisos);
                 }
                 case "cierres":
