@@ -78,9 +78,9 @@ async Task<int> CorrerAsync(Parametros p)
         }
         objetivos.Add((etiqueta, cadena));
     }
-    else if (p.Reporte is "compras" or "ultimoscostos")
+    else if (p.Reporte is "compras" or "ultimoscostos" or "mayorista")
     {
-        Console.WriteLine($"El reporte '{p.Reporte}' consulta la base central (VAD10). Pase la cadena con --conexion \"Server=...;\"");
+        Console.WriteLine($"El reporte '{p.Reporte}' consulta la base central (VAD10/VAD20). Pase la cadena con --conexion \"Server=...;\" o use --servidor/--base.");
         return 1;
     }
     else

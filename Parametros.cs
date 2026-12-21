@@ -181,6 +181,7 @@ Reportes disponibles (--reporte / -r):
   tasa           Última tasa de cambio USD de la tienda
   compras        Compras + ODC (base central VAD10, requiere --conexion)
   ultimoscostos  Últimos costos de compra (base central VAD10, requiere --conexion)
+  mayorista      POS Ventas Mayorista (sede Mayorista VAD20, requiere --conexion o --servidor)
   todo           Ejecuta un smoke test de los reportes principales de tienda
 
 Selección de tiendas:

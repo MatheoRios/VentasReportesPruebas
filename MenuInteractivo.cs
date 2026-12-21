@@ -22,7 +22,8 @@ internal static class MenuInteractivo
         ("tasa",          "Última tasa USD"),
         ("todo",          "Smoke test (todos los reportes principales)"),
         ("compras",       "Compras + ODC (base central VAD10)"),
-        ("ultimoscostos", "Últimos costos de compra (base central VAD10)")
+        ("ultimoscostos", "Últimos costos de compra (base central VAD10)"),
+        ("mayorista",     "POS Ventas Mayorista (sede Mayorista VAD20)")
     };
 
     public static async Task<int> EjecutarAsync(Func<string?> resolverDatos, Func<Parametros, Task<int>> correr)
@@ -60,7 +61,12 @@ internal static class MenuInteractivo
             var p = new Parametros { Reporte = reporte };
 
             // Destino (base central o tiendas)
-            if (reporte is "compras" or "ultimoscostos")
+            if (reporte == "mayorista")
+            {
+                p.ConexionDirecta = Pedir("Cadena de conexión SQL (base VAD20)", null);
+                if (string.IsNullOrWhiteSpace(p.ConexionDirecta)) continue;
+            }
+            else if (reporte is "compras" or "ultimoscostos")
             {
                 p.ConexionDirecta = Pedir("Cadena de conexión SQL (base VAD10)", null);
                 if (string.IsNullOrWhiteSpace(p.ConexionDirecta)) continue;

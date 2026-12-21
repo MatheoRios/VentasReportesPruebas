@@ -211,6 +211,57 @@ internal static class EjecutorPruebas
                         new[] { "Codigo", "Descripcion", "Departamento", "Presentacion", "PorPeso", "Costo", "Fecha", "Documento", "CodProv", "Proveedor", "Localidad", "Moneda" },
                         r.Select(f => f.Take(12).ToArray()).ToList(), avisos);
                 }
+                case "mayorista":
+                {
+                    var r = await ConsultaVentasMayorista.EjecutarAsync(cadena, p.Desde, p.Hasta, p.TimeoutSeg, ct);
+                    sw.Stop();
+                    var mapaReal = new Dictionary<string, object?[]>(StringComparer.OrdinalIgnoreCase);
+                    int difHoriz = 0;
+                    foreach (var d in r.DesgloseReal)
+                    {
+                        mapaReal[$"{Str(d[0])}|{Str(d[1])}|{Str(d[2])}"] = d;
+                        decimal sumFormas = Dec(d[3]) + Dec(d[4]) + Dec(d[6]) + Dec(d[7]) + Dec(d[8]) + Dec(d[9]) + Dec(d[10]) + Dec(d[12]) + Dec(d[13]) + Dec(d[14]);
+                        if (Math.Abs(Dec(d[15]) - sumFormas) > 0.05m) difHoriz++;
+                    }
+                    if (difHoriz > 0) avisos.Add($"{difHoriz} fila(s) en DesgloseReal con suma de formas != TotalDeclaradoCheck.");
+
+                    int sinTasa = 0, tasaDesfasada = 0, difCaja = 0;
+                    decimal totDecl = 0m, totFact = 0m, totRealUsd = 0m;
+                    var filas = new List<object?[]>(r.Original.Count);
+                    foreach (var o in r.Original)
+                    {
+                        string clave = $"{Str(o[22])}|{Str(o[1])}|{Str(o[4])}";
+                        mapaReal.TryGetValue(clave, out var dr);
+                        decimal tasaSp = Dec(o[21]);
+                        decimal tasaReal = dr != null ? Dec(dr[16]) : tasaSp;
+                        decimal decl = Dec(o[13]), fact = Dec(o[14]), dif = Dec(o[16]);
+                        totDecl += decl;
+                        totFact += fact;
+                        if (tasaReal > 0m) totRealUsd += Math.Round(fact / tasaReal, 2);
+                        if (tasaSp <= 0m || tasaReal <= 0m) sinTasa++;
+                        else if (Math.Abs(tasaSp - tasaReal) >= 0.01m) tasaDesfasada++;
+                        if (Math.Abs(dif) > 1m) difCaja++;
+
+                        filas.Add(new object?[]
+                        {
+                            Str(o[22]), Str(o[1]), Str(o[4]), Str(o[5]),
+                            o[2], decl, fact, dif,
+                            dr != null ? Dec(dr[6]) : 0m,
+                            dr != null ? Dec(dr[7]) : 0m,
+                            dr != null ? Dec(dr[9]) : 0m,
+                            tasaSp, tasaReal
+                        });
+                    }
+                    if (sinTasa > 0) avisos.Add($"{sinTasa} fila(s) con tasa <= 0.");
+                    if (tasaDesfasada > 0) avisos.Add($"{tasaDesfasada} fila(s) donde Tasa SP difiere de Tasa Real POS (MA_HISTORICO_MONEDAS vespertino).");
+                    if (difCaja > 0) avisos.Add($"{difCaja} fila(s) con Diferencia > Bs 1,00.");
+
+                    var est = difHoriz > 0 || sinTasa > 0 ? NivelEstado.Warn : NivelEstado.Ok;
+                    return new ResultadoEjecucion(tienda, reporte, est, sw.ElapsedMilliseconds, r.Original.Count,
+                        $"{r.Original.Count:N0} filas SP · {r.DesgloseReal.Count:N0} reales · Decl={totDecl:N2} · Fact={totFact:N2} · RealUSD=${totRealUsd:N2}",
+                        new[] { "Fecha", "Caja", "Cajero", "Descripcion", "Facturas", "Declarado", "Facturado", "Diferencia", "Merchant", "Transf", "TDC", "TasaSP", "TasaReal" },
+                        filas, avisos);
+                }
                 default:
                     throw new ArgumentException($"Reporte '{reporte}' no reconocido. Use --ayuda para ver la lista.");
             }
